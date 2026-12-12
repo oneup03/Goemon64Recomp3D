@@ -15,10 +15,6 @@
 #include "rt64_3ds.h"
 #include "goemon_settings.h"
 
-namespace recomp3ds {
-    void input_get_right_stick(float* x, float* y);   // input_hid.cpp
-}
-
 namespace {
 
 // The top screen, the "window" the desktop's aspect ratio options see.
@@ -41,14 +37,15 @@ void return_axes(uint8_t* rdram, recomp_context* ctx, int invert_mode) {
 int g_goemon_bgm_volume = 100;
 int g_goemon_se_volume = 100;
 int g_goemon_sky_3d = 1;
+int g_goemon_camera_invert = 0;
+int g_goemon_first_person_invert = 3;
 
 // The host functions below that only the Majora's Mask template used
-// (targeting, autosave, the camera inversions): no Goemon patch calls them
-// but the analog camera (patches/camera.c), which reads the analog axes'
-// inversion. They stay for the symbol table (patches/syms.ld) and answer with
+// (targeting, autosave, recomp_get_inverted_axes): no Goemon patch calls
+// them. They stay for the symbol table (patches/syms.ld) and answer with
 // the desktop's defaults.
 constexpr s32 kTargetingSwitch = 0;
-constexpr int kInvertY = 2, kInvertNone = 0;
+constexpr int kInvertY = 2;
 
 // The desktop polls its input devices here; the 3DS reads the buttons when
 // the game reads the controller.
@@ -155,7 +152,13 @@ extern "C" void recomp_high_precision_fb_enabled(uint8_t* rdram, recomp_context*
 extern "C" void recomp_get_resolution_scale(uint8_t* rdram, recomp_context* ctx) { (void)rdram; _return(ctx, 1.0f); }
 
 extern "C" void recomp_get_inverted_axes(uint8_t* rdram, recomp_context* ctx) { return_axes(rdram, ctx, kInvertY); }
-extern "C" void recomp_get_analog_inverted_axes(uint8_t* rdram, recomp_context* ctx) { return_axes(rdram, ctx, kInvertNone); }
+extern "C" void recomp_get_analog_inverted_axes(uint8_t* rdram, recomp_context* ctx) { return_axes(rdram, ctx, g_goemon_camera_invert); }
+
+// The first-person view's stick (mnsg.toml's hooks in func_801D6B80_592A90),
+// negated by the Controls page's row: `axis` 0 x, 1 y.
+extern "C" float goemon3ds_first_person_stick(float value, int axis) {
+    return (g_goemon_first_person_invert & (1 << axis)) ? -value : value;
+}
 
 // The analog camera (patches/camera.c): on while the Controls page's C-Stick
 // row is on Camera (GameDesc::cstick_camera_analog_x).

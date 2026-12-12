@@ -32,8 +32,9 @@ extern void func_801D90D8_594FE8(void *camera);
 #define CAM_EASE_BACK(c)  (*(u8 *)((u8 *)(c) + 0xAB))   // easing back behind the player
 #define CAM_TURN_TO(c)    (*(u16 *)((u8 *)(c) + 0xCE))
 #define CAM_IDLE(c)       (*(u8 *)((u8 *)(c) + 0xE8))   // frames the player has stood still (func_801D48E0_5907F0)
-// The buttons the camera reads (func_801D896C_59487C), held.
-#define CAM_HELD (*(u16 *)((u8 *)&D_8008CCC0_8D8C0 + 0x3B152))
+// The buttons the camera reads (func_801D896C_59487C), held and just pressed.
+#define CAM_HELD    (*(u16 *)((u8 *)&D_8008CCC0_8D8C0 + 0x3B152))
+#define CAM_PRESSED (*(u16 *)((u8 *)&D_8008CCC0_8D8C0 + 0x3B154))
 
 // The yaw a frame of the stick pushed all the way turns.
 #define TURN_MAX 0x280
@@ -134,6 +135,32 @@ static void analog_camera(void *camera) {
     }
 }
 
+// The game's own (R + C) camera input, with C-Left and C-Right swapped while
+// it runs when the 3DS's third-person invert row says so, as the analog
+// camera's turn is. Only the turns read the two buttons there.
+static void camera_buttons(void *camera, void *state) {
+#ifdef GOEMON_3DS
+    s32 inv_x, inv_y;
+    u16 pressed = CAM_PRESSED;
+
+    recomp_get_analog_inverted_axes(&inv_x, &inv_y);
+    if (inv_x) {
+        u16 swapped = pressed & ~(L_CBUTTONS | R_CBUTTONS);
+        if (pressed & L_CBUTTONS) {
+            swapped |= R_CBUTTONS;
+        }
+        if (pressed & R_CBUTTONS) {
+            swapped |= L_CBUTTONS;
+        }
+        CAM_PRESSED = swapped;
+        func_801D896C_59487C(camera, state);
+        CAM_PRESSED = pressed;
+        return;
+    }
+#endif
+    func_801D896C_59487C(camera, state);
+}
+
 // @recomp The camera's per-frame input step, as the game has it, with the
 // analog camera's turn after the game's own (R + C) input.
 RECOMP_PATCH void func_801D85B0_5944C0(void *camera, void *arg1) {
@@ -143,7 +170,7 @@ RECOMP_PATCH void func_801D85B0_5944C0(void *camera, void *arg1) {
     if (*((u8 *)arg1 + 0x64) != 0) {
         return;
     }
-    func_801D896C_59487C(camera, state);
+    camera_buttons(camera, state);
     analog_camera(camera);
     if (*(u16 *)((u8 *)camera + 0x5C) == 0) {
         return;

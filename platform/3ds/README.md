@@ -27,10 +27,14 @@ Download the latest build from the [releases page](https://github.com/oneup03/Go
 ![QR code for FBI: the latest CIA](https://github.com/oneup03/Goemon64Recomp3D/releases/download/rolling/Goemon64Recompiled3D-3ds-QR.png)
 
 Both use the same folder and need your own ROM: the US version of Mystical
-Ninja Starring Goemon in .z64 format (the 16 MB file the desktop version
-asks for), at `sdmc:/3ds/Goemon64/mnsg.us.z64`. The game checks the ROM's
-hash at start: another version or a damaged file is left where it is, and
-the game says so and exits.
+Ninja Starring Goemon (the 16 MB file the desktop version asks for), at
+`sdmc:/3ds/Goemon64/mnsg.us.z64`. Extract it first if it came in a zip. A
+.v64 or .n64 file works too: the game converts it to .z64 the first time.
+If there is no `mnsg.us.z64`, the game looks for the ROM under any name in
+`sdmc:/3ds/Goemon64/`, the folders inside it, `sdmc:/3ds/` and the SD card's
+root, and moves it into place. When the ROM is missing or isn't the right
+one, the touch screen says why (another version, an archive, a damaged
+copy) and lists what else is in the folder.
 
 Sound needs nothing more: the game brings its own DSP firmware, OpenDSP
 (BSD 2-Clause, Copyright (c) 2026 Cellenseres; its licence is
@@ -87,6 +91,14 @@ leave it, until a tap of R swings it back behind Goemon (and the game's own
 swing returns). Up and down zoom, holding R and pressing C-Up or C-Down for
 you.
 
+For the first-person view, zoom all the way in and press C-Up once more
+with R held (or keep pushing the C-Stick up); the Circle Pad looks around,
+and C-Down with R (or the C-Stick down) leaves it. Two rows on the Controls
+page set the directions, against the N64 game's: **Invert 1st-person view**
+(Off, Left/right, Up/down, or Both, the default) and **Invert 3rd-person
+camera** (off by default), which turns the camera the other way for the
+C-Stick and for R with C-Left and C-Right.
+
 SELECT opens the settings on the bottom screen: the 3D page (see Stereo
 3D), the Controls page, the Game page (frame rate, sky, Audio off or at Low
 or High priority, music and sound volume, where the HUD goes, screen
@@ -124,12 +136,13 @@ the slider down the game draws one image. The settings' 3D page tunes it:
 
 | Setting | What it does |
 |---|---|
-| 3D depth | The separation between the eyes at the top of the slider (default 50). Raise it for more depth, lower it if the image is hard to focus. |
+| 3D depth | The separation between the eyes at the top of the slider, up to 300% (default 50%). Raise it for more depth, lower it if the image is hard to focus. |
 | Convergence | How far into the scene the screen's plane sits (default 2.0): things nearer than it come out of the screen, things beyond it go in. |
 | HUD depth | Where the HUD, menus and text sit (50, the default, is on the screen's plane; higher brings them out of the screen, lower pushes them in). |
 | Auto convergence | On by default: when something comes close to the camera (a wall, a character in a close-up, the zoomed camera), the screen's plane moves nearer so it doesn't pop out too far. Convergence stays the farthest it goes. |
 | Comfort target | How far out of the screen Auto convergence lets near things come (0 by default; higher for more pop-out, lower to keep everything behind the screen). |
 | Ghost reduction: contrast, Ghost black floor | Ease ghosting (a faint double image of high-contrast edges on some screens) by softening contrast and lifting blacks. Off by default (100% and 0%). |
+| 2D at 800 px | Off by default. With the 3D slider down, the top screen shows the game at 800x240, twice the detail across; raising the slider switches back to 3D. The few menus that copy the picture behind them stay at 400. Not on the original 2DS, whose screen can't. |
 
 The Game page's Sky row picks the sky: 3D (a sky that wraps around the
 scene and sits at its depth, the default on a New 3DS) or Flat (the game's
@@ -234,7 +247,3 @@ when it is next built. The `build-3ds` job in
 `tools/azahar-run.sh --script`): `boot.txt` (the first start; null
 renderer), `title.txt`, `newgame.txt` and `gameplay.txt` (from the title
 into Oedo Town, a walk and camera turns).
-
-The CIA's banner is a 3D model of Goemon's golden kiseru
-(`cia/banner.cgfx`) with "Ganbare! Sou ganbare!" from the opening song
-(`cia/banner.wav`). Both come from 3ds-banner-tools' `examples/goemon`.

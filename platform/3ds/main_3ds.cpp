@@ -34,12 +34,20 @@ const ButtonMap kButtons[] = {
 // The desktop's options on the 3DS menu's pages, with the desktop's defaults
 // (recomp_api_3ds.cpp).
 const char* const kSkyNames[] = { "Flat", "3D" };
+const char* const kInvertNames[] = { "Off", "Left/right", "Up/down", "Both" };
 const MenuOption kOptions[] = {
     { "bgm_volume", "Music volume", 0, 100, &g_goemon_bgm_volume, nullptr, nullptr, PageGame, 5, "%" },
     { "se_volume", "Sound volume", 0, 100, &g_goemon_se_volume, nullptr, nullptr, PageGame, 5, "%" },
     // The sky that follows the camera: the 3D cylinder (patches/background.c)
     // or the game's flat scroll, which costs the game's CPU far less.
     { "sky_3d", "Sky", 0, 1, &g_goemon_sky_3d, kSkyNames, nullptr, PageGame, 1, nullptr },
+    // Against the N64 game's directions. Third person: the C-Stick's and R +
+    // C-Left/Right's turns (patches/camera.c); the camera has no tilt there,
+    // only a zoom, so there is no up/down. First person (R + C-Up from the
+    // closest zoom): the stick's look (mnsg.toml's hooks), both ways by the
+    // owner's choice.
+    { "invert_camera", "Invert 3rd-person camera", 0, 1, &g_goemon_camera_invert, kInvertNames, nullptr, PageControls },
+    { "invert_first_person", "Invert 1st-person view", 0, 3, &g_goemon_first_person_invert, kInvertNames, nullptr, PageControls },
 };
 
 // Defaults for the library's rows, the owner's tuning on the console
@@ -122,6 +130,8 @@ int main(int argc, char** argv) {
     recomp3ds::GameDesc desc{};
     desc.game_id = u8"mnsg.us";
     desc.sd_dir = "Goemon64";               // the ROM: sdmc:/3ds/Goemon64/mnsg.us.z64
+    desc.rom_code = "NG5E";
+    desc.rom_hint = "Needs Mystical Ninja Starring Goemon for the N64, USA version, 16 MB: a .z64, .v64 or .n64 file, extracted from any zip.";
     // The desktop's version (src/main/main.cpp): mods check it.
     recomp::Version::from_string("0.2.0-dev", desc.project_version);
     // Every mod is built in: no mods folder for the player's .nrm files.
